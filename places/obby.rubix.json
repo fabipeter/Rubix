@@ -1,0 +1,24 @@
+{
+  "placeId": 1,
+  "placeName": "Mega Neon Obby",
+  "placeDescription": "Jump across moving Luau-scripted neon platforms and dodge kill bricks!",
+  "lighting": { "clockTime": 14.5, "brightness": 1.1, "skyColor": [110, 175, 245] },
+  "workspace": [
+    { "className": "Part", "name": "StartPlatform", "position": [0, 0, 0], "size": [18, 2, 18], "rotation": [0, 0, 0], "color": [60, 165, 95], "anchored": true, "canCollide": true, "material": 4 },
+    { "className": "SpawnLocation", "name": "SpawnLocation", "position": [0, 1.5, 0], "size": [6, 1, 6], "rotation": [0, 0, 0], "color": [215, 220, 230], "anchored": true, "canCollide": true },
+    { "className": "Part", "name": "Step1", "position": [0, 1.5, -14], "size": [7, 1.2, 7], "rotation": [0, 0, 0], "color": [0, 180, 255], "anchored": true, "canCollide": true, "material": 3 },
+    { "className": "Part", "name": "MovingPlatform1", "position": [0, 3.0, -25], "size": [8, 1.2, 8], "rotation": [0, 0, 0], "color": [168, 85, 247], "anchored": true, "canCollide": true, "material": 3 },
+    { "className": "Part", "name": "LavaBridge", "position": [0, 4.0, -39], "size": [8, 1.2, 14], "rotation": [0, 0, 0], "color": [90, 95, 110], "anchored": true, "canCollide": true },
+    { "className": "Part", "name": "KillBar1", "position": [0, 5.1, -36], "size": [8, 1.0, 1.5], "rotation": [0, 0, 0], "color": [245, 40, 55], "anchored": true, "canCollide": false, "material": 3, "isKillBrick": true },
+    { "className": "Part", "name": "KillBar2", "position": [0, 5.1, -42], "size": [8, 1.0, 1.5], "rotation": [0, 0, 0], "color": [245, 40, 55], "anchored": true, "canCollide": false, "material": 3, "isKillBrick": true },
+    { "className": "Part", "name": "MovingPlatform2", "position": [0, 5.5, -53], "size": [8, 1.2, 8], "rotation": [0, 0, 0], "color": [245, 158, 11], "anchored": true, "canCollide": true, "material": 3 },
+    { "className": "Part", "name": "FinishIsland", "position": [0, 6.5, -69], "size": [18, 2, 18], "rotation": [0, 0, 0], "color": [250, 204, 21], "anchored": true, "canCollide": true, "material": 3 }
+  ],
+  "serverScriptService": [
+    {
+      "className": "Script",
+      "name": "ObbyAnimator",
+      "source": "-- Mega Neon Obby Luau Controller\nlocal p1 = workspace:FindFirstChild(\"MovingPlatform1\")\nlocal p2 = workspace:FindFirstChild(\"MovingPlatform2\")\nprint(\"Mega Neon Obby Luau script started!\")\nlocal t: number = 0\nwhile true do\n    task.wait(0.03)\n    t += 0.03\n    if p1 then\n        p1.Position = Vector3.new(math.sin(t * 1.8) * 7, 3.0, -25)\n    end\n    if p2 then\n        p2.Position = Vector3.new(math.cos(t * 2.1) * 7, 5.5 + math.sin(t * 2.0) * 1.2, -53)\n    end\nend\n"
+    }
+  ]
+}

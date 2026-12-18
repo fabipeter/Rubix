@@ -1,0 +1,20 @@
+{
+  "placeId": 3,
+  "placeName": "Skyblock Dropper Tycoon",
+  "placeDescription": "Automated Luau block droppers and physics conveyor platforming.",
+  "lighting": { "clockTime": 15.0, "brightness": 1.1, "skyColor": [120, 185, 250] },
+  "workspace": [
+    { "className": "Part", "name": "TycoonIsland", "position": [0, -1, 0], "size": [64, 2, 64], "rotation": [0, 0, 0], "color": [76, 148, 86], "anchored": true, "canCollide": true, "material": 4 },
+    { "className": "SpawnLocation", "name": "SpawnLocation", "position": [0, 0.5, 16], "size": [6, 1, 6], "rotation": [0, 0, 0], "color": [220, 220, 230], "anchored": true, "canCollide": true },
+    { "className": "Part", "name": "DropperTower", "position": [0, 6, -8], "size": [4, 12, 4], "rotation": [0, 0, 0], "color": [90, 95, 108], "anchored": true, "canCollide": true },
+    { "className": "Part", "name": "DropperSpout", "position": [0, 11, -4], "size": [3, 2, 5], "rotation": [0, 0, 0], "color": [245, 158, 11], "anchored": true, "canCollide": true },
+    { "className": "Part", "name": "CollectorPad", "position": [0, 0.3, -2], "size": [10, 0.6, 10], "rotation": [0, 0, 0], "color": [16, 185, 129], "anchored": true, "canCollide": true, "material": 3 }
+  ],
+  "serverScriptService": [
+    {
+      "className": "Script",
+      "name": "BlockDropper",
+      "source": "-- Luau Tycoon Dropper\nprint(\"Skyblock Dropper Tycoon started!\")\nlocal count: number = 0\nwhile true do\n    task.wait(1.5)\n    count += 1\n    if count <= 18 then\n        local ore = Instance.new(\"Part\", workspace)\n        ore.Name = \"GoldOre_\" .. tostring(count)\n        ore.Size = Vector3.new(1.6, 1.6, 1.6)\n        ore.Position = Vector3.new(math.random(-2, 2), 9.5, -2)\n        ore.Color = Color3.fromRGB(255, 215, 45)\n        ore.Anchored = false\n    end\nend\n"
+    }
+  ]
+}

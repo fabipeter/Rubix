@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rubix — Play, Create &amp; Connect</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181b24; --surface2: #222634; --border: #2c3144;
+    --text: #f3f4f6; --muted: #9ca3af; --accent: #3b82f6; --green: #10b981; --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; }
+  .brand-badge { background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 4px 9px; border-radius: 7px; font-size: 13px; }
+  nav { display: flex; gap: 6px; }
+  nav button {
+    background: transparent; color: var(--muted); border: none; padding: 8px 14px;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;
+  }
+  nav button.active, nav button:hover { background: var(--surface2); color: var(--text); }
+  .user-bar { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .rbx-pill { background: #2d2412; border: 1px solid #854d0e; color: #fbbf24; padding: 5px 11px; border-radius: 999px; font-weight: 700; }
+  main { max-width: 1240px; margin: 24px auto; padding: 0 20px 60px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .thumb {
+    height: 140px; display: flex; align-items: flex-end; padding: 12px;
+    font-weight: 800; font-size: 18px; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    background: var(--accent); color: #fff; border: none; padding: 8px 14px;
+    border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  .btn.green { background: var(--green); }
+  .btn.gold { background: #d97706; }
+  .btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  input, select {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 10px; border-radius: 8px; font-size: 13px;
+  }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-top: 16px; }
+  .split { display: grid; grid-template-columns: 320px 1fr; gap: 20px; margin-top: 16px; }
+  #toast {
+    position: fixed; bottom: 20px; right: 20px; background: #1e293b; border: 1px solid #3b82f6;
+    color: #fff; padding: 12px 18px; border-radius: 10px; display: none; max-width: 440px; font-size: 13px;
+  }
+  code { background: #0b0d12; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-badge">R</span> Rubix
+    <span class="muted" style="font-weight:500;font-size:12px">C++20 • Metal • Luau • .NET 10</span>
+  </div>
+  <nav>
+    <button class="active" onclick="showTab('discover', this)">Discover</button>
+    <button onclick="showTab('avatar', this)">Avatar</button>
+    <button onclick="showTab('marketplace', this)">Marketplace</button>
+    <button onclick="showTab('social', this)">Social</button>
+    <button onclick="showTab('servers', this)">Game Servers</button>
+  </nav>
+  <div class="user-bar">
+    <select id="userSelect" onchange="switchUser(this.value)"></select>
+    <span class="rbx-pill" id="rbxBalance">R$ 0</span>
+    <button class="btn gold" onclick="claimStipend()">+250 RBX</button>
+  </div>
+</header>
+
+<main>
+  <!-- DISCOVER -->
+  <section id="tab-discover" class="tab active">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h2>Discover 3D Experiences</h2>
+        <p class="muted">Click Play to spawn a C++20 RCCService UDP server and launch the native Metal 3D Player.</p>
+      </div>
+      <div class="row">
+        <input id="searchBox" placeholder="Search experiences..." oninput="loadPlaces()" />
+        <select id="genreFilter" onchange="loadPlaces()">
+          <option>All</option><option>Obby</option><option>Adventure</option><option>Tycoon</option><option>Community</option>
+        </select>
+      </div>
+    </div>
+    <div id="placesGrid" class="grid"></div>
+  </section>
+
+  <!-- AVATAR -->
+  <section id="tab-avatar" class="tab">
+    <h2>Avatar Customizer (R6)</h2>
+    <div class="split">
+      <div class="panel" style="text-align:center">
+        <canvas id="avatarCanvas" width="260" height="320" style="background:#0b0e14;border-radius:10px"></canvas>
+        <p class="muted" style="margin-top:8px">Synced live to C++ Metal Renderer &amp; Multiplayer Servers</p>
+      </div>
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <label>Head <input type="color" id="avHead" onchange="drawAvatar()" /></label>
+          <label>Torso <input type="color" id="avTorso" onchange="drawAvatar()" /></label>
+          <label>Arms <input type="color" id="avArms" onchange="drawAvatar()" /></label>
+          <label>Legs <input type="color" id="avLegs" onchange="drawAvatar()" /></label>
+        </div>
+        <div class="row" style="margin-bottom:16px">
+          <label>Equipped Hat:
+            <select id="avHat" onchange="drawAvatar()">
+              <option value="none">None</option>
+              <option value="top_hat">Top Hat</option>
+              <option value="crown">Golden Crown</option>
+              <option value="visor">Cyber Visor</option>
+              <option value="halo">Celestial Halo</option>
+            </select>
+          </label>
+          <label>Hat Color <input type="color" id="avHatColor" onchange="drawAvatar()" /></label>
+        </div>
+        <button class="btn green" onclick="saveAvatar()">Save Avatar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE -->
+  <section id="tab-marketplace" class="tab">
+    <h2>Avatar Shop &amp; Economy (RBX)</h2>
+    <p class="muted">70% creator royalties automatically credited on every purchase.</p>
+    <div id="catalogGrid" class="grid"></div>
+    <div class="panel">
+      <h3>Recent Transactions</h3>
+      <div id="txList" style="margin-top:10px" class="muted"></div>
+    </div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="tab-social" class="tab">
+    <h2>Social Hub — Friends, Groups &amp; Community Chat</h2>
+    <div class="split">
+      <div class="panel">
+        <h3>Friends &amp; Users</h3>
+        <div id="friendsList" style="margin-top:10px"></div>
+        <hr style="border-color:var(--border);margin:16px 0" />
+        <h3>Create Group</h3>
+        <div class="row" style="margin-top:8px">
+          <input id="newGroupName" placeholder="Group name" style="flex:1" />
+          <button class="btn" onclick="createGroup()">Create</button>
+        </div>
+        <div id="groupsList" style="margin-top:12px"></div>
+      </div>
+      <div class="panel">
+        <h3>Community Feed</h3>
+        <div id="chatMessages" style="height:260px;overflow-y:auto;background:#0d1017;padding:12px;border-radius:8px;margin:10px 0"></div>
+        <div class="row">
+          <input id="chatInput" placeholder="Say something to the Rubix community..." style="flex:1" onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVERS -->
+  <section id="tab-servers" class="tab">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h2>Distributed Game Servers (RCCService)</h2>
+        <p class="muted">Live C++20 headless UDP instances managed by the C# Matchmaker.</p>
+      </div>
+      <button class="btn secondary" onclick="loadServers()">Refresh</button>
+    </div>
+    <div id="serversList" class="panel"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+let users = [];
+let currentUser = null;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.innerHTML = msg;
+  el.style.display = 'block';
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.style.display = 'none', 5000);
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'discover') loadPlaces();
+  if (name === 'avatar') loadAvatarUI();
+  if (name === 'marketplace') loadMarketplace();
+  if (name === 'social') loadSocial();
+  if (name === 'servers') loadServers();
+}
+
+function rgbToHex(arr) {
+  return '#' + arr.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+}
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+async function init() {
+  users = await (await fetch('/api/users')).json();
+  const sel = document.getElementById('userSelect');
+  sel.innerHTML = users.map(u => `<option value="${u.id}">${u.username}</option>`).join('');
+  currentUser = users[0];
+  updateUserBar();
+  loadPlaces();
+}
+
+async function switchUser(id) {
+  currentUser = await (await fetch('/api/users/' + id)).json();
+  updateUserBar();
+  loadAvatarUI();
+  loadMarketplace();
+  loadSocial();
+}
+
+function updateUserBar() {
+  if (!currentUser) return;
+  document.getElementById('rbxBalance').textContent = 'R$ ' + currentUser.rubixBalance.toLocaleString();
+}
+
+async function claimStipend() {
+  const res = await (await fetch('/api/economy/stipend/' + currentUser.id, { method: 'POST' })).json();
+  currentUser.rubixBalance = res.balance;
+  updateUserBar();
+  toast('Claimed +250 RBX daily stipend!');
+}
+
+async function loadPlaces() {
+  const q = encodeURIComponent(document.getElementById('searchBox').value || '');
+  const g = encodeURIComponent(document.getElementById('genreFilter').value || 'All');
+  const places = await (await fetch(`/api/places?q=${q}&genre=${g}`)).json();
+  document.getElementById('placesGrid').innerHTML = places.map(p => `
+    <div class="card">
+      <div class="thumb" style="background:linear-gradient(135deg, ${p.accentColor}, #111827)">${p.name}</div>
+      <div class="card-body">
+        <div class="muted">By ${p.creatorName} • ${p.genre}</div>
+        <p style="font-size:13px">${p.description}</p>
+        <div class="muted">Visits: ${p.visits.toLocaleString()} • 👍 ${p.likes}</div>
+        <div class="row" style="margin-top:auto">
+          <button class="btn green" onclick="joinGame(${p.id}, true)">▶ Play Native</button>
+          <button class="btn secondary" onclick="votePlace(${p.id}, true)">👍 Like</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function joinGame(placeId, launchNative) {
+  const res = await (await fetch(`/api/matchmaking/join/${placeId}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: currentUser.id, launchNative })
+  })).json();
+  toast(`Server <b>${res.server.serverId}</b> ready on UDP :${res.server.udpPort}.<br/>${res.launchedNative ? 'Launched native Metal Player!' : 'Run: <code>' + res.launchCommand + '</code>'}`);
+  loadPlaces();
+}
+
+async function votePlace(placeId, up) {
+  await fetch(`/api/places/${placeId}/vote`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ up })
+  });
+  loadPlaces();
+}
+
+function loadAvatarUI() {
+  if (!currentUser) return;
+  const av = currentUser.avatar;
+  document.getElementById('avHead').value = rgbToHex(av.headColor);
+  document.getElementById('avTorso').value = rgbToHex(av.torsoColor);
+  document.getElementById('avArms').value = rgbToHex(av.leftArmColor);
+  document.getElementById('avLegs').value = rgbToHex(av.leftLegColor);
+  document.getElementById('avHat').value = av.hatType || 'none';
+  document.getElementById('avHatColor').value = rgbToHex(av.hatColor || [230,50,50]);
+  drawAvatar();
+}
+
+function drawAvatar() {
+  const c = document.getElementById('avatarCanvas');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const head = document.getElementById('avHead').value;
+  const torso = document.getElementById('avTorso').value;
+  const arms = document.getElementById('avArms').value;
+  const legs = document.getElementById('avLegs').value;
+  const hat = document.getElementById('avHat').value;
+  const hatCol = document.getElementById('avHatColor').value;
+
+  // Legs
+  ctx.fillStyle = legs;
+  ctx.fillRect(92, 200, 34, 80); ctx.fillRect(134, 200, 34, 80);
+  // Torso
+  ctx.fillStyle = torso;
+  ctx.fillRect(90, 114, 80, 82);
+  // Arms
+  ctx.fillStyle = arms;
+  ctx.fillRect(54, 114, 32, 78); ctx.fillRect(174, 114, 32, 78);
+  // Head
+  ctx.fillStyle = head;
+  ctx.fillRect(105, 58, 50, 50);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(117, 74, 6, 8); ctx.fillRect(137, 74, 6, 8);
+  ctx.fillRect(120, 92, 20, 4);
+  // Hat
+  ctx.fillStyle = hatCol;
+  if (hat === 'top_hat') { ctx.fillRect(94, 50, 72, 10); ctx.fillRect(108, 18, 44, 34); }
+  if (hat === 'crown') { ctx.fillStyle = '#ffd22d'; ctx.fillRect(102, 36, 56, 22); }
+  if (hat === 'visor') { ctx.fillRect(103, 70, 54, 12); }
+  if (hat === 'halo') { ctx.strokeStyle = '#fff582'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(130, 36, 34, 8, 0, 0, Math.PI*2); ctx.stroke(); }
+}
+
+async function saveAvatar() {
+  const arms = hexToRgb(document.getElementById('avArms').value);
+  const legs = hexToRgb(document.getElementById('avLegs').value);
+  const av = {
+    headColor: hexToRgb(document.getElementById('avHead').value),
+    torsoColor: hexToRgb(document.getElementById('avTorso').value),
+    leftArmColor: arms, rightArmColor: arms, leftLegColor: legs, rightLegColor: legs,
+    hatType: document.getElementById('avHat').value,
+    hatColor: hexToRgb(document.getElementById('avHatColor').value)
+  };
+  currentUser = await (await fetch('/api/avatar/' + currentUser.id, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(av)
+  })).json();
+  toast('Avatar saved! Next game session will render your new R6 look in Metal.');
+}
+
+async function loadMarketplace() {
+  const items = await (await fetch('/api/economy/catalog')).json();
+  document.getElementById('catalogGrid').innerHTML = items.map(it => {
+    const owned = currentUser.ownedCatalogIds.includes(it.id);
+    return `
+      <div class="card">
+        <div class="thumb" style="background:rgb(${it.color.join(',')});color:#111">${it.name}</div>
+        <div class="card-body">
+          <div class="muted">${it.category} • ${it.sales} sales</div>
+          <p style="font-size:13px">${it.description}</p>
+          <div class="row" style="justify-content:space-between;margin-top:auto">
+            <b style="color:#fbbf24">R$ ${it.price}</b>
+            ${owned ? '<span class="muted">Owned ✓</span>' : `<button class="btn" onclick="buyItem(${it.id})">Buy</button>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  const txs = await (await fetch('/api/economy/transactions/' + currentUser.id)).json();
+  document.getElementById('txList').innerHTML = txs.length
+    ? txs.map(t => `<div>${t.amount >= 0 ? '+' : ''}${t.amount} RBX — ${t.description} (${t.type})</div>`).join('')
+    : 'No transactions yet.';
+}
+
+async function buyItem(catalogId) {
+  const res = await fetch('/api/economy/buy', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: currentUser.id, catalogId })
+  });
+  const data = await res.json();
+  if (!res.ok) { toast(data.error); return; }
+  currentUser = await (await fetch('/api/users/' + currentUser.id)).json();
+  updateUserBar();
+  loadMarketplace();
+  toast(data.message);
+}
+
+async function loadSocial() {
+  users = await (await fetch('/api/users')).json();
+  document.getElementById('friendsList').innerHTML = users.filter(u => u.id !== currentUser.id).map(u => {
+    const isFriend = currentUser.friendIds.includes(u.id);
+    return `<div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span><b>${u.username}</b> <span class="muted">(${u.bio})</span></span>
+      ${isFriend ? '<span class="muted">Friends ✓</span>' : `<button class="btn secondary" onclick="addFriend(${u.id})">Add Friend</button>`}
+    </div>`;
+  }).join('');
+
+  const groups = await (await fetch('/api/social/groups')).json();
+  document.getElementById('groupsList').innerHTML = groups.map(g => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px">
+      <div class="row" style="justify-content:space-between">
+        <b>${g.name}</b> <span class="muted">${g.memberIds.length} members</span>
+      </div>
+      <div class="muted" style="margin:4px 0">"${g.shout}"</div>
+      ${g.memberIds.includes(currentUser.id) ? '<span class="muted">Member ✓</span>' : `<button class="btn secondary" onclick="joinGroup(${g.id})">Join</button>`}
+    </div>
+  `).join('');
+
+  const msgs = await (await fetch('/api/social/messages')).json();
+  document.getElementById('chatMessages').innerHTML = msgs.map(m =>
+    `<div style="margin-bottom:6px"><b>${m.fromUsername}:</b> ${m.text}</div>`
+  ).join('');
+}
+
+async function addFriend(targetUserId) {
+  await fetch('/api/social/friends/add', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: currentUser.id, targetUserId })
+  });
+  currentUser = await (await fetch('/api/users/' + currentUser.id)).json();
+  loadSocial();
+}
+
+async function createGroup() {
+  const name = document.getElementById('newGroupName').value.trim();
+  if (!name) return;
+  await fetch('/api/social/groups/create', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ownerId: currentUser.id, name, description: 'Community group' })
+  });
+  document.getElementById('newGroupName').value = '';
+  loadSocial();
+}
+
+async function joinGroup(gid) {
+  await fetch(`/api/social/groups/${gid}/join`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: currentUser.id })
+  });
+  loadSocial();
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  await fetch('/api/social/messages', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: currentUser.id, text })
+  });
+  inp.value = '';
+  loadSocial();
+}
+
+async function loadServers() {
+  const srvs = await (await fetch('/api/matchmaking/servers')).json();
+  document.getElementById('serversList').innerHTML = srvs.length
+    ? srvs.map(s => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+        <b>${s.serverId}</b> — ${s.placeName} • UDP <code>${s.host}:${s.udpPort}</code> • PID ${s.processId} • Players: ${s.activePlayers}
+      </div>`).join('')
+    : '<span class="muted">No active game servers yet. Click "Play Native" on any experience in Discover to spawn one!</span>';
+}
+
+init();
+</script>
+</body>
+</html>
